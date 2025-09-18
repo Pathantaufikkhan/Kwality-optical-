@@ -7,7 +7,7 @@ import { FavoritesProvider } from '@/hooks/use-favorites';
 
 export const metadata: Metadata = {
   title: 'Visionary',
-  description: 'A modern e-commerce website for Kwality Optical.',
+  description: 'A modern e-commerce website for Visionary.',
 };
 
 export default function RootLayout({

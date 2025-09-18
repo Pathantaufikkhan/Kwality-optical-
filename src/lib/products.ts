@@ -22,7 +22,7 @@ export const products: Product[] = [
     style: 'Classic',
     material: 'Acetate',
     color: 'Tortoise',
-    brand: 'Kwality',
+    brand: 'Visionary',
     faceShape: 'Square',
   },
   {
@@ -82,7 +82,7 @@ export const products: Product[] = [
     style: 'Retro',
     material: 'Acetate',
     color: 'Brown',
-    brand: 'Kwality',
+    brand: 'Visionary',
     faceShape: 'Heart',
   },
   {
