@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Heart, Menu, ShoppingCart, User } from 'lucide-react';
+import { Heart, Menu, ShoppingCart, User, LayoutDashboard } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
@@ -60,6 +60,8 @@ export function Header() {
                     {navItems.map((item) => (
                       <NavLink key={item.href} href={item.href}>{item.label}</NavLink>
                     ))}
+                    <NavLink href="/dashboard">Dashboard</NavLink>
+                    <NavLink href="/admin">Admin</NavLink>
                   </nav>
                 </div>
               </SheetContent>
@@ -78,6 +80,11 @@ export function Header() {
         </div>
 
         <div className="flex items-center justify-end gap-2">
+           <Button asChild variant="ghost" size="icon">
+            <Link href="/dashboard" aria-label="Dashboard">
+              <LayoutDashboard className="h-5 w-5 text-muted-foreground" />
+            </Link>
+          </Button>
           <Button asChild variant="ghost" size="icon">
             <Link href="/favorites" aria-label="View favorites">
               <Heart className="h-5 w-5 text-muted-foreground" />
