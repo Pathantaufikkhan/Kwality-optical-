@@ -160,7 +160,7 @@ export default function Dashboard() {
               <div className="text-2xl font-bold">+12,234</div>
               <p className="text-xs text-muted-foreground">
                 +19% from last month
-              p>
+              </p>
             </CardContent>
           </Card>
           <Card>

@@ -9,6 +9,10 @@ import {
   Package2,
   Search,
   Users,
+  Home,
+  LineChart,
+  Package,
+  ShoppingCart,
 } from "lucide-react";
 
 import {
@@ -175,5 +179,3 @@ export default function AdminDashboard() {
     </>
   );
 }
-
-import { Home, LineChart, Package, ShoppingCart } from "lucide-react";
