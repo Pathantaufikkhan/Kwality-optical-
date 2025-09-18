@@ -1,29 +1,17 @@
+
+'use client'
+
 import Image from "next/image"
 import Link from "next/link"
 import {
   File,
-  Home,
-  LineChart,
   ListFilter,
   MoreHorizontal,
-  Package,
-  Package2,
-  PanelLeft,
   PlusCircle,
-  Search,
-  ShoppingCart,
-  Users,
 } from "lucide-react"
+import { useRouter } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -59,8 +47,44 @@ import {
 import { products } from "@/lib/products"
 import { formatPrice } from "@/lib/utils"
 import { placeholderImages } from "@/lib/placeholder-images"
+import { deleteProduct } from "@/app/actions"
+import { useToast } from "@/hooks/use-toast"
+import { useState, useEffect } from "react"
+import type { Product } from "@/lib/types"
 
 export default function ProductsPage() {
+    const router = useRouter();
+    const { toast } = useToast();
+    const [productList, setProductList] = useState<Product[]>([]);
+
+    useEffect(() => {
+        // In a real app, you'd fetch this from an API
+        setProductList(products);
+    }, []);
+
+    const handleDelete = async (productId: string) => {
+        if (!confirm("Are you sure you want to delete this product?")) {
+            return;
+        }
+
+        const result = await deleteProduct(productId);
+
+        if (result.success) {
+            setProductList(prev => prev.filter(p => p.id !== productId));
+            toast({
+                title: "Product Deleted",
+                description: "The product has been successfully deleted.",
+            });
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: result.error,
+            });
+        }
+    };
+
+
   return (
     <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
       <Tabs defaultValue="all">
@@ -140,7 +164,7 @@ export default function ProductsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {products.map((product) => {
+                  {productList.map((product) => {
                     const productImage = placeholderImages.find(p => p.id === product.image);
                     return (
                         <TableRow key={product.id}>
@@ -182,7 +206,7 @@ export default function ProductsPage() {
                             <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                 <DropdownMenuItem>Edit</DropdownMenuItem>
-                                <DropdownMenuItem>Delete</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleDelete(product.id)}>Delete</DropdownMenuItem>
                             </DropdownMenuContent>
                             </DropdownMenu>
                         </TableCell>
@@ -194,7 +218,7 @@ export default function ProductsPage() {
             </CardContent>
             <CardFooter>
               <div className="text-xs text-muted-foreground">
-                Showing <strong>1-10</strong> of <strong>{products.length}</strong>{" "}
+                Showing <strong>1-10</strong> of <strong>{productList.length}</strong>{" "}
                 products
               </div>
             </CardFooter>
