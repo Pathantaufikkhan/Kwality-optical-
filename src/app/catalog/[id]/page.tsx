@@ -13,9 +13,13 @@ import { placeholderImages } from '@/lib/placeholder-images';
 import ProductCard from '@/components/catalog/product-card';
 import { useCart } from '@/hooks/use-cart';
 import { useToast } from '@/hooks/use-toast';
+import { use } from 'react';
+
+// The params object is a promise, so we need to use `use` to unwrap it
+const getProduct = (id: string) => products.find((p) => p.id === id);
 
 export default function ProductDetailPage({ params }: { params: { id: string } }) {
-  const product = products.find((p) => p.id === params.id);
+  const product = getProduct(params.id);
   const { addToCart } = useCart();
   const { toast } = useToast();
 
