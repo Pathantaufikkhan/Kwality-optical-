@@ -97,4 +97,16 @@ export const products: Product[] = [
     brand: 'Ray-Ban',
     faceShape: 'Square',
   },
+  {
+    id: '9',
+    name: 'The Connoisseur',
+    price: 169.99,
+    image: 'product-9',
+    description: 'A sophisticated blend of classic design and modern flair. These two-tone metal frames are effortlessly stylish.',
+    style: 'Classic',
+    material: 'Metal',
+    color: 'Black',
+    brand: 'Visionary',
+    faceShape: 'Round',
+  }
 ];

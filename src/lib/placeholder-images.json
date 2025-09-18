@@ -60,6 +60,12 @@
       "imageUrl": "https://picsum.photos/seed/prod8/500/350",
       "imageHint": "round glasses"
     },
+     {
+      "id": "product-9",
+      "description": "Sophisticated black and gold metal frames.",
+      "imageUrl": "https://picsum.photos/seed/prod9/500/350",
+      "imageHint": "eyeglasses"
+    },
     {
       "id": "lens-1",
       "description": "A clear, high-quality single vision lens.",
