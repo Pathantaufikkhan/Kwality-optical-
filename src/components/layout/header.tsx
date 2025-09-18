@@ -1,0 +1,94 @@
+'use client';
+
+import Link from 'next/link';
+import { Heart, Menu, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
+import { Logo } from '@/components/layout/logo';
+import { useFavorites } from '@/hooks/use-favorites';
+
+const navItems = [
+  { href: '/catalog', label: 'Catalog' },
+  { href: '/lenses', label: 'Lens Guide' },
+  { href: '/recommendations', label: 'Recommendations' },
+];
+
+export function Header() {
+  const pathname = usePathname();
+  const { favorites, hydrated } = useFavorites();
+  const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <Link
+      href={href}
+      className={cn(
+        "text-sm font-medium transition-colors hover:text-primary",
+        pathname === href ? "text-primary" : "text-muted-foreground"
+      )}
+      onClick={() => setMobileMenuOpen(false)}
+    >
+      {children}
+    </Link>
+  );
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-16 items-center">
+        <div className="mr-4 hidden md:flex">
+          <Logo />
+        </div>
+        
+        <div className="md:hidden">
+            <Sheet open={isMobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <Menu className="h-6 w-6" />
+                  <span className="sr-only">Open menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left">
+                <div className="p-4">
+                  <Logo />
+                  <nav className="mt-8 flex flex-col gap-4">
+                    {navItems.map((item) => (
+                      <NavLink key={item.href} href={item.href}>{item.label}</NavLink>
+                    ))}
+                  </nav>
+                </div>
+              </SheetContent>
+            </Sheet>
+        </div>
+        
+        <div className="flex flex-1 items-center justify-between md:justify-start">
+            <div className="md:hidden">
+              <Logo />
+            </div>
+            <nav className="hidden md:flex items-center gap-6 text-sm ml-6">
+              {navItems.map((item) => (
+                <NavLink key={item.href} href={item.href}>{item.label}</NavLink>
+              ))}
+            </nav>
+        </div>
+
+        <div className="flex items-center justify-end gap-2">
+          <Button asChild variant="ghost" size="icon">
+            <Link href="/favorites" aria-label="View favorites">
+              <Heart className="h-5 w-5 text-muted-foreground" />
+              {hydrated && favorites.length > 0 && (
+                <Badge variant="destructive" className="absolute top-2 right-2 h-4 w-4 p-0 flex items-center justify-center text-xs">
+                  {favorites.length}
+                </Badge>
+              )}
+            </Link>
+          </Button>
+          <Button className="hidden sm:inline-flex bg-accent text-accent-foreground hover:bg-accent/90">Contact Us</Button>
+        </div>
+      </div>
+    </header>
+  );
+}

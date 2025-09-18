@@ -1,3 +1,94 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-main",
+      "description": "A stylish person wearing modern eyeglasses, looking thoughtfully into the distance.",
+      "imageUrl": "https://picsum.photos/seed/visionary-hero/1920/1080",
+      "imageHint": "stylish person"
+    },
+    {
+      "id": "recommendations-cta",
+      "description": "A close-up of a person trying on different pairs of glasses.",
+      "imageUrl": "https://picsum.photos/seed/rec-cta/800/600",
+      "imageHint": "trying glasses"
+    },
+    {
+      "id": "product-1",
+      "description": "Sleek black metal frames.",
+      "imageUrl": "https://picsum.photos/seed/prod1/500/350",
+      "imageHint": "eyeglasses"
+    },
+    {
+      "id": "product-2",
+      "description": "Classic tortoise shell acetate frames.",
+      "imageUrl": "https://picsum.photos/seed/prod2/500/350",
+      "imageHint": "eyeglasses"
+    },
+    {
+      "id": "product-3",
+      "description": "Bold, oversized plastic frames.",
+      "imageUrl": "https://picsum.photos/seed/prod3/500/350",
+      "imageHint": "sunglasses"
+    },
+    {
+      "id": "product-4",
+      "description": "Minimalist gold wire-rim glasses.",
+      "imageUrl": "https://picsum.photos/seed/prod4/500/350",
+      "imageHint": "eyeglasses"
+    },
+    {
+      "id": "product-5",
+      "description": "Retro-style wooden frames.",
+      "imageUrl": "https://picsum.photos/seed/prod5/500/350",
+      "imageHint": "wooden glasses"
+    },
+    {
+      "id": "product-6",
+      "description": "Modern silver titanium frames.",
+      "imageUrl": "https://picsum.photos/seed/prod6/500/350",
+      "imageHint": "titanium glasses"
+    },
+    {
+      "id": "product-7",
+      "description": "Chic cat-eye frames in brown.",
+      "imageUrl": "https://picsum.photos/seed/prod7/500/350",
+      "imageHint": "cateye glasses"
+    },
+    {
+      "id": "product-8",
+      "description": "Round, vintage-inspired metal frames.",
+      "imageUrl": "https://picsum.photos/seed/prod8/500/350",
+      "imageHint": "round glasses"
+    },
+    {
+      "id": "lens-1",
+      "description": "A clear, high-quality single vision lens.",
+      "imageUrl": "https://picsum.photos/seed/lens1/400/300",
+      "imageHint": "eyeglass lens"
+    },
+    {
+      "id": "lens-2",
+      "description": "A bifocal lens showing the distinct line for near and far vision.",
+      "imageUrl": "https://picsum.photos/seed/lens2/400/300",
+      "imageHint": "bifocal lens"
+    },
+    {
+      "id": "lens-3",
+      "description": "A progressive lens with a smooth transition between focal points.",
+      "imageUrl": "https://picsum.photos/seed/lens3/400/300",
+      "imageHint": "progressive lens"
+    },
+    {
+      "id": "lens-4",
+      "description": "A blue-light filtering lens with a slight blueish tint.",
+      "imageUrl": "https://picsum.photos/seed/lens4/400/300",
+      "imageHint": "blue light"
+    },
+    {
+      "id": "virtual-try-on",
+      "description": "A person using a webcam to virtually try on glasses.",
+      "imageUrl": "https://picsum.photos/seed/vto/500/400",
+      "imageHint": "person webcam"
+    }
+  ]
 }
