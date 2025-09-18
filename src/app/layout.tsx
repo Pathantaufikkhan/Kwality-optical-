@@ -6,8 +6,8 @@ import { Toaster } from "@/components/ui/toaster"
 import { FavoritesProvider } from '@/hooks/use-favorites';
 
 export const metadata: Metadata = {
-  title: 'Visionary',
-  description: 'A modern e-commerce website for Visionary.',
+  title: 'Kwality Optical',
+  description: 'A modern e-commerce website for Kwality Optical.',
 };
 
 export default function RootLayout({

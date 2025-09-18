@@ -16,7 +16,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-8 pt-8 border-t text-center text-muted-foreground text-sm">
-          <p>&copy; {new Date().getFullYear()} Visionary. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Kwality Optical. All rights reserved.</p>
         </div>
       </div>
     </footer>

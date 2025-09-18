@@ -10,7 +10,7 @@ export const products: Product[] = [
     style: 'Modern',
     material: 'Metal',
     color: 'Black',
-    brand: 'Visionary',
+    brand: 'Kwality Optical',
     faceShape: 'Oval',
   },
   {
@@ -22,7 +22,7 @@ export const products: Product[] = [
     style: 'Classic',
     material: 'Acetate',
     color: 'Tortoise',
-    brand: 'Visionary',
+    brand: 'Kwality Optical',
     faceShape: 'Square',
   },
   {
@@ -70,7 +70,7 @@ export const products: Product[] = [
     style: 'Modern',
     material: 'Metal',
     color: 'Silver',
-    brand: 'Visionary',
+    brand: 'Kwality Optical',
     faceShape: 'Square',
   },
   {
@@ -82,7 +82,7 @@ export const products: Product[] = [
     style: 'Retro',
     material: 'Acetate',
     color: 'Brown',
-    brand: 'Visionary',
+    brand: 'Kwality Optical',
     faceShape: 'Heart',
   },
   {
@@ -106,7 +106,7 @@ export const products: Product[] = [
     style: 'Classic',
     material: 'Metal',
     color: 'Black',
-    brand: 'Visionary',
+    brand: 'Kwality Optical',
     faceShape: 'Round',
   }
 ];

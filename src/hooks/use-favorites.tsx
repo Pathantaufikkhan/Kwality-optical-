@@ -17,7 +17,7 @@ export const FavoritesProvider = ({ children }: { children: React.ReactNode }) =
 
   useEffect(() => {
     try {
-      const storedFavorites = localStorage.getItem('visionary-favorites');
+      const storedFavorites = localStorage.getItem('kwality-optical-favorites');
       if (storedFavorites) {
         setFavorites(JSON.parse(storedFavorites));
       }
@@ -30,7 +30,7 @@ export const FavoritesProvider = ({ children }: { children: React.ReactNode }) =
   useEffect(() => {
     if (hydrated) {
       try {
-        localStorage.setItem('visionary-favorites', JSON.stringify(favorites));
+        localStorage.setItem('kwality-optical-favorites', JSON.stringify(favorites));
       } catch (error) {
         console.error('Could not save favorites to localStorage', error);
       }
