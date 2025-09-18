@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Heart, Menu, ShoppingCart } from 'lucide-react';
+import { Heart, Menu, ShoppingCart, User } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
@@ -98,7 +98,11 @@ export function Header() {
               )}
             </Link>
           </Button>
-          <Button className="hidden sm:inline-flex bg-accent text-accent-foreground hover:bg-accent/90">Contact Us</Button>
+           <Button asChild variant="ghost" size="icon">
+            <Link href="/login" aria-label="Login">
+              <User className="h-5 w-5 text-muted-foreground" />
+            </Link>
+          </Button>
         </div>
       </div>
     </header>
