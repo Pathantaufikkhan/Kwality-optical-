@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Heart, Menu, X } from 'lucide-react';
+import { Heart, Menu, ShoppingCart } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
@@ -11,6 +11,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { Logo } from '@/components/layout/logo';
 import { useFavorites } from '@/hooks/use-favorites';
+import { useCart } from '@/hooks/use-cart';
 
 const navItems = [
   { href: '/catalog', label: 'Catalog' },
@@ -20,7 +21,8 @@ const navItems = [
 
 export function Header() {
   const pathname = usePathname();
-  const { favorites, hydrated } = useFavorites();
+  const { favorites, hydrated: favoritesHydrated } = useFavorites();
+  const { cartCount, hydrated: cartHydrated } = useCart();
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -79,9 +81,19 @@ export function Header() {
           <Button asChild variant="ghost" size="icon">
             <Link href="/favorites" aria-label="View favorites">
               <Heart className="h-5 w-5 text-muted-foreground" />
-              {hydrated && favorites.length > 0 && (
+              {favoritesHydrated && favorites.length > 0 && (
                 <Badge variant="destructive" className="absolute top-2 right-2 h-4 w-4 p-0 flex items-center justify-center text-xs">
                   {favorites.length}
+                </Badge>
+              )}
+            </Link>
+          </Button>
+          <Button asChild variant="ghost" size="icon">
+            <Link href="/cart" aria-label="View shopping cart">
+              <ShoppingCart className="h-5 w-5 text-muted-foreground" />
+              {cartHydrated && cartCount > 0 && (
+                <Badge variant="destructive" className="absolute top-2 right-2 h-4 w-4 p-0 flex items-center justify-center text-xs">
+                  {cartCount}
                 </Badge>
               )}
             </Link>

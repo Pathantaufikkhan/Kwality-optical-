@@ -1,6 +1,8 @@
+'use client';
+
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { ShieldCheck, Package, Ruler } from 'lucide-react';
+import { ShieldCheck, Package, Ruler, ShoppingCart } from 'lucide-react';
 import { products } from '@/lib/products';
 import { formatPrice } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -9,14 +11,26 @@ import { Badge } from '@/components/ui/badge';
 import VirtualTryOn from '@/components/catalog/virtual-try-on';
 import { placeholderImages } from '@/lib/placeholder-images';
 import ProductCard from '@/components/catalog/product-card';
+import { useCart } from '@/hooks/use-cart';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ProductDetailPage({ params }: { params: { id: string } }) {
   const product = products.find((p) => p.id === params.id);
+  const { addToCart } = useCart();
+  const { toast } = useToast();
 
   if (!product) {
     notFound();
   }
   
+  const handleAddToCart = () => {
+    addToCart(product.id);
+    toast({
+      title: 'Added to Cart',
+      description: `${product.name} has been added to your shopping cart.`,
+    });
+  };
+
   const productImage = placeholderImages.find(p => p.id === product.image);
   const relatedProducts = products.filter(p => p.style === product.style && p.id !== product.id).slice(0, 4);
 
@@ -59,7 +73,10 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <VirtualTryOn product={product} />
-            <Button size="lg" className="w-full">Add to Cart</Button>
+            <Button size="lg" className="w-full" onClick={handleAddToCart}>
+              <ShoppingCart className="mr-2 h-5 w-5" />
+              Add to Cart
+            </Button>
           </div>
 
           <div className="border rounded-lg p-4 space-y-4 text-sm text-muted-foreground">
