@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Heart, Menu, ShoppingCart, User, LayoutDashboard } from 'lucide-react';
+import { Heart, Menu, ShoppingCart, User, LayoutDashboard, UserPlus } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
@@ -108,6 +108,12 @@ export function Header() {
            <Button asChild variant="ghost" size="icon">
             <Link href="/login" aria-label="Login">
               <User className="h-5 w-5 text-muted-foreground" />
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/signup">
+                <UserPlus className="mr-2 h-4 w-4" />
+                Sign Up
             </Link>
           </Button>
         </div>
