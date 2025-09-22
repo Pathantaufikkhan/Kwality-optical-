@@ -37,7 +37,7 @@ export default function LoginPage() {
         title: "Login Successful",
         description: "Welcome back!",
       });
-      router.push("/dashboard");
+      router.push("/admin");
     } catch (error: any) {
       toast({
         variant: "destructive",
