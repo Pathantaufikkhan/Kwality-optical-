@@ -8,74 +8,39 @@ import {
   Users,
   Loader,
 } from "lucide-react";
-
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
-import { getUsers } from "@/app/actions";
+
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { auth } from "@/lib/firebase";
+import { getUsers, getOrders } from "@/app/actions";
+import { formatPrice } from "@/lib/utils";
+import type { Order } from "@/lib/types";
 
 const ADMIN_EMAIL = 'admin@example.com';
 
-const recentOrders = [
-    {
-        name: "Olivia Martin",
-        email: "olivia.martin@email.com",
-        type: "Sale",
-        status: "Approved",
-        date: "2023-07-15",
-        amount: "$250.00"
-    },
-    {
-        name: "Jackson Lee",
-        email: "jackson.lee@email.com",
-        type: "Sale",
-        status: "Approved",
-        date: "2023-07-14",
-        amount: "$150.00"
-    },
-    {
-        name: "Isabella Nguyen",
-        email: "isabella.nguyen@email.com",
-        type: "Refund",
-        status: "Declined",
-        date: "2023-07-13",
-        amount: "$350.00"
-    },
-    {
-        name: "William Kim",
-        email: "will@email.com",
-        type: "Sale",
-        status: "Approved",
-        date: "2023-07-12",
-        amount: "$450.00"
-    },
-    {
-        name: "Sofia Davis",
-        email: "sofia.davis@email.com",
-        type: "Sale",
-        status: "Approved",
-        date: "2023-07-11",
-        amount: "$550.00"
-    }
-];
+function formatDate(dateString?: string) {
+  if (!dateString) return "N/A";
+  return new Date(dateString).toLocaleDateString();
+}
 
+type OrderStatus = "Fulfilled" | "Unfulfilled" | "Cancelled";
+
+const getBadgeVariant = (status: OrderStatus) => {
+  switch (status) {
+    case "Fulfilled":
+      return "default";
+    case "Unfulfilled":
+      return "secondary";
+    case "Cancelled":
+      return "destructive";
+    default:
+      return "outline";
+  }
+};
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -83,6 +48,9 @@ export default function AdminDashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [customerCount, setCustomerCount] = useState(0);
+  const [recentOrders, setRecentOrders] = useState<Order[]>([]);
+  const [totalRevenue, setTotalRevenue] = useState(0);
+  const [totalOrders, setTotalOrders] = useState(0);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -90,7 +58,7 @@ export default function AdminDashboard() {
         if (currentUser.email === ADMIN_EMAIL) {
           setUser(currentUser);
           setIsAuthorized(true);
-          fetchCustomerCount();
+          fetchDashboardData();
         } else {
           router.push('/'); // Redirect non-admin users
         }
@@ -102,10 +70,23 @@ export default function AdminDashboard() {
     return () => unsubscribe();
   }, [router]);
 
-  const fetchCustomerCount = async () => {
-      const result = await getUsers();
-      if (result.success && result.data) {
-          setCustomerCount(result.data.length);
+  const fetchDashboardData = async () => {
+      const usersResult = await getUsers();
+      if (usersResult.success && usersResult.data) {
+          setCustomerCount(usersResult.data.length);
+      }
+
+      const ordersResult = await getOrders();
+      if (ordersResult.success && ordersResult.data) {
+        const allOrders = ordersResult.data;
+        setTotalOrders(allOrders.length);
+        
+        const revenue = allOrders
+            .filter(o => o.status === 'Fulfilled')
+            .reduce((sum, o) => sum + o.totalAmount, 0);
+        setTotalRevenue(revenue);
+        
+        setRecentOrders(allOrders.slice(0, 5));
       }
   };
 
@@ -137,9 +118,9 @@ export default function AdminDashboard() {
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">$45,231.89</div>
+              <div className="text-2xl font-bold">{formatPrice(totalRevenue)}</div>
               <p className="text-xs text-muted-foreground">
-                +20.1% from last month
+                From fulfilled orders
               </p>
             </CardContent>
           </Card>
@@ -151,9 +132,9 @@ export default function AdminDashboard() {
               <CreditCard className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">+12,234</div>
+              <div className="text-2xl font-bold">+{totalOrders}</div>
               <p className="text-xs text-muted-foreground">
-                +19% from last month
+                All-time orders
               </p>
             </CardContent>
           </Card>
@@ -186,7 +167,7 @@ export default function AdminDashboard() {
           <CardHeader>
             <CardTitle>Recent Orders</CardTitle>
             <CardDescription>
-              A list of your most recent orders.
+              Your 5 most recent orders.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -194,29 +175,27 @@ export default function AdminDashboard() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Customer</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Date</TableHead>
+                  <TableHead className="hidden sm:table-cell">Status</TableHead>
+                  <TableHead className="hidden md:table-cell">Date</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {recentOrders.map((order, index) => (
-                    <TableRow key={index}>
+                {recentOrders.map((order) => (
+                    <TableRow key={order.id}>
                     <TableCell>
-                        <div className="font-medium">{order.name}</div>
+                        <div className="font-medium">{order.customerName}</div>
                         <div className="hidden text-sm text-muted-foreground md:inline">
-                        {order.email}
+                        {order.customerEmail}
                         </div>
                     </TableCell>
-                    <TableCell>{order.type}</TableCell>
-                    <TableCell>
-                        <Badge className="text-xs" variant={order.status === 'Approved' ? 'default' : 'destructive'}>
+                    <TableCell className="hidden sm:table-cell">
+                        <Badge className="text-xs" variant={getBadgeVariant(order.status as OrderStatus)}>
                          {order.status}
                         </Badge>
                     </TableCell>
-                    <TableCell>{order.date}</TableCell>
-                    <TableCell className="text-right">{order.amount}</TableCell>
+                    <TableCell className="hidden md:table-cell">{formatDate(order.createdAt)}</TableCell>
+                    <TableCell className="text-right">{formatPrice(order.totalAmount)}</TableCell>
                     </TableRow>
                 ))}
               </TableBody>

@@ -19,3 +19,22 @@ export type LensType = {
   benefits: string[];
   image: string;
 };
+
+export type CartItem = {
+  productId: string;
+  quantity: number;
+  price: number;
+  name: string;
+};
+
+
+export type Order = {
+    id: string;
+    userId?: string; // Optional: for registered users
+    customerName: string;
+    customerEmail: string;
+    items: CartItem[];
+    totalAmount: number;
+    status: 'Unfulfilled' | 'Fulfilled' | 'Cancelled';
+    createdAt: string;
+};

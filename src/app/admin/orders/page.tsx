@@ -1,87 +1,18 @@
 
 'use client';
 
-import {
-  File,
-  ListFilter,
-  MoreHorizontal,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { File, MoreHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
-
-const sampleOrders = [
-    {
-        id: "ORD001",
-        customer: "Liam Johnson",
-        email: "liam@example.com",
-        status: "Fulfilled",
-        date: "2023-06-23",
-        amount: 250.00
-    },
-    {
-        id: "ORD002",
-        customer: "Olivia Smith",
-        email: "olivia@example.com",
-        status: "Fulfilled",
-        date: "2023-06-24",
-        amount: 150.00
-    },
-    {
-        id: "ORD003",
-        customer: "Noah Williams",
-        email: "noah@example.com",
-        status: "Unfulfilled",
-        date: "2023-06-25",
-        amount: 350.00
-    },
-    {
-        id: "ORD004",
-        customer: "Emma Brown",
-        email: "emma@example.com",
-        status: "Fulfilled",
-        date: "2023-06-26",
-        amount: 450.00
-    },
-    {
-        id: "ORD005",
-        customer: "James Jones",
-        email: "james@example.com",
-        status: "Cancelled",
-        date: "2023-06-27",
-        amount: 550.00
-    },
-];
+import { getOrders } from "@/app/actions";
+import { useToast } from "@/hooks/use-toast";
+import type { Order } from "@/lib/types";
 
 type OrderStatus = "Fulfilled" | "Unfulfilled" | "Cancelled";
 
@@ -98,11 +29,43 @@ const getBadgeVariant = (status: OrderStatus) => {
   }
 };
 
+function formatDate(dateString?: string) {
+  if (!dateString) return "N/A";
+  return new Date(dateString).toLocaleDateString();
+}
 
 export default function OrdersPage() {
+    const { toast } = useToast();
+    const [orderList, setOrderList] = useState<Order[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [activeTab, setActiveTab] = useState("all");
+
+    useEffect(() => {
+        const fetchOrders = async () => {
+            setIsLoading(true);
+            const result = await getOrders();
+            if (result.success && result.data) {
+                setOrderList(result.data);
+            } else {
+                toast({
+                    variant: "destructive",
+                    title: "Error",
+                    description: result.error,
+                });
+            }
+            setIsLoading(false);
+        };
+        fetchOrders();
+    }, [toast]);
+
+    const filteredOrders = orderList.filter(order => {
+        if (activeTab === "all") return true;
+        return order.status.toLowerCase() === activeTab;
+    });
+
   return (
     <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
-      <Tabs defaultValue="all">
+      <Tabs defaultValue="all" onValueChange={setActiveTab}>
         <div className="flex items-center">
           <TabsList>
             <TabsTrigger value="all">All</TabsTrigger>
@@ -121,7 +84,7 @@ export default function OrdersPage() {
             </Button>
           </div>
         </div>
-        <TabsContent value="all">
+        <TabsContent value={activeTab}>
           <Card>
             <CardHeader>
               <CardTitle>Orders</CardTitle>
@@ -130,72 +93,76 @@ export default function OrdersPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Order</TableHead>
-                    <TableHead>Customer</TableHead>
-                    <TableHead className="hidden md:table-cell">
-                      Date
-                    </TableHead>
-                    <TableHead className="hidden md:table-cell">
-                      Status
-                    </TableHead>
-                    <TableHead className="text-right">
-                        Amount
-                    </TableHead>
-                    <TableHead>
-                      <span className="sr-only">Actions</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {sampleOrders.map((order) => (
-                    <TableRow key={order.id}>
-                       <TableCell className="font-medium">
-                        {order.id}
-                      </TableCell>
-                      <TableCell>
-                        <div className="font-medium">{order.customer}</div>
-                        <div className="hidden text-sm text-muted-foreground md:inline">
-                          {order.email}
-                        </div>
-                      </TableCell>
-                      <TableCell className="hidden md:table-cell">
-                        {order.date}
-                      </TableCell>
-                       <TableCell className="hidden md:table-cell">
-                        <Badge variant={getBadgeVariant(order.status as OrderStatus)}>
-                          {order.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {formatPrice(order.amount)}
-                      </TableCell>
-                      <TableCell>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              aria-haspopup="true"
-                              size="icon"
-                              variant="ghost"
-                            >
-                              <MoreHorizontal className="h-4 w-4" />
-                              <span className="sr-only">Toggle menu</span>
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem>View Details</DropdownMenuItem>
-                            <DropdownMenuItem>Mark as Fulfilled</DropdownMenuItem>
-                            <DropdownMenuItem>Cancel Order</DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
+              {isLoading ? (
+                <p>Loading orders...</p>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Order ID</TableHead>
+                      <TableHead>Customer</TableHead>
+                      <TableHead className="hidden md:table-cell">
+                        Date
+                      </TableHead>
+                      <TableHead className="hidden md:table-cell">
+                        Status
+                      </TableHead>
+                      <TableHead className="text-right">
+                          Amount
+                      </TableHead>
+                      <TableHead>
+                        <span className="sr-only">Actions</span>
+                      </TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredOrders.map((order) => (
+                      <TableRow key={order.id}>
+                         <TableCell className="font-medium">
+                          {order.id.substring(0, 7)}...
+                        </TableCell>
+                        <TableCell>
+                          <div className="font-medium">{order.customerName}</div>
+                          <div className="hidden text-sm text-muted-foreground md:inline">
+                            {order.customerEmail}
+                          </div>
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell">
+                          {formatDate(order.createdAt)}
+                        </TableCell>
+                         <TableCell className="hidden md:table-cell">
+                          <Badge variant={getBadgeVariant(order.status as OrderStatus)}>
+                            {order.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {formatPrice(order.totalAmount)}
+                        </TableCell>
+                        <TableCell>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                aria-haspopup="true"
+                                size="icon"
+                                variant="ghost"
+                              >
+                                <MoreHorizontal className="h-4 w-4" />
+                                <span className="sr-only">Toggle menu</span>
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                              <DropdownMenuItem>View Details</DropdownMenuItem>
+                              <DropdownMenuItem>Mark as Fulfilled</DropdownMenuItem>
+                              <DropdownMenuItem>Cancel Order</DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

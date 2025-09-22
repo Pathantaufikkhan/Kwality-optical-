@@ -2,6 +2,9 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
 import { useCart } from '@/hooks/use-cart';
 import { products } from '@/lib/products';
 import { placeholderImages } from '@/lib/placeholder-images';
@@ -10,9 +13,74 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { Trash2, ShoppingCart } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { addOrder } from '@/app/actions';
+import { auth } from '@/lib/firebase';
 
 export default function CartPage() {
-  const { cartItems, removeFromCart, updateQuantity, cartTotal, hydrated } = useCart();
+  const { cartItems, removeFromCart, updateQuantity, cartTotal, clearCart, hydrated } = useCart();
+  const router = useRouter();
+  const { toast } = useToast();
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleCheckout = async () => {
+    setIsLoading(true);
+
+    if (!user) {
+        toast({
+            variant: "destructive",
+            title: "Please Login",
+            description: "You must be logged in to place an order.",
+        });
+        router.push('/login');
+        setIsLoading(false);
+        return;
+    }
+
+    const orderData = {
+        userId: user.uid,
+        customerName: user.displayName || `${user.email}`,
+        customerEmail: user.email || '',
+        items: cartItems.map(item => {
+            const product = products.find(p => p.id === item.productId);
+            return {
+                productId: item.productId,
+                quantity: item.quantity,
+                price: product?.price || 0,
+                name: product?.name || 'Unknown Product'
+            };
+        }),
+        totalAmount: cartTotal,
+    };
+
+    const result = await addOrder(orderData);
+
+    setIsLoading(false);
+    if (result.success) {
+        toast({
+            title: "Order Placed!",
+            description: "Thank you for your purchase.",
+        });
+        clearCart();
+        router.push('/dashboard');
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Checkout Failed",
+            description: result.error || "There was a problem placing your order.",
+        });
+    }
+  };
+
+
   const cartProducts = cartItems.map(item => {
     const product = products.find(p => p.id === item.productId);
     return { ...item, product };
@@ -97,8 +165,8 @@ export default function CartPage() {
               <p className="text-sm text-muted-foreground mt-2">
                 Shipping and taxes calculated at checkout.
               </p>
-              <Button size="lg" className="w-full mt-6">
-                Proceed to Checkout
+              <Button size="lg" className="w-full mt-6" onClick={handleCheckout} disabled={isLoading}>
+                {isLoading ? "Placing Order..." : "Proceed to Checkout"}
               </Button>
             </div>
           </div>
