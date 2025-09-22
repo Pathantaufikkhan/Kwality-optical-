@@ -40,7 +40,7 @@ export default function AdminLayout({
   const navItems = [
     { href: "/admin", label: "Dashboard", icon: Home },
     { href: "/admin/products", label: "Products", icon: Package },
-    { href: "#", label: "Orders", icon: ShoppingCart, badge: 6 },
+    { href: "/admin/orders", label: "Orders", icon: ShoppingCart, badge: 6 },
     { href: "/admin/customers", label: "Customers", icon: Users },
     { href: "#", label: "Blog", icon: BookOpen },
     { href: "#", label: "Analytics", icon: LineChart },
@@ -129,7 +129,7 @@ export default function AdminLayout({
           </Sheet>
           <div className="w-full flex-1">
              <h1 className="text-lg font-semibold md:text-2xl capitalize">
-                {pathname.split('/').pop() || 'Dashboard'}
+                {pathname.split('/').pop()?.replace('-', ' ') || 'Dashboard'}
             </h1>
           </div>
           <DropdownMenu>
