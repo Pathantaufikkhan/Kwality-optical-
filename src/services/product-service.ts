@@ -43,6 +43,7 @@ export type UserData = {
     email: string;
     firstName: string;
     lastName: string;
+    createdAt?: { seconds: number, nanoseconds: number } | Date;
 };
 
 export async function addUserToDb(userData: UserData): Promise<void> {
@@ -53,4 +54,24 @@ export async function addUserToDb(userData: UserData): Promise<void> {
         lastName: userData.lastName,
         createdAt: new Date(),
     });
+}
+
+export async function getUsersFromDb(): Promise<UserData[]> {
+    try {
+        const usersCollection = collection(db, 'users');
+        const snapshot = await getDocs(usersCollection);
+        return snapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                uid: doc.id,
+                email: data.email,
+                firstName: data.firstName,
+                lastName: data.lastName,
+                createdAt: data.createdAt
+            } as UserData;
+        });
+    } catch (error) {
+        console.error("Error fetching users from Firestore:", error);
+        return [];
+    }
 }

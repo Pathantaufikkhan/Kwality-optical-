@@ -8,6 +8,7 @@ import {
     addProduct as addProductToDb, 
     deleteProduct as deleteProductFromDb,
     addUserToDb as addUserToDatabase,
+    getUsersFromDb,
     type UserData
 } from "@/services/product-service";
 import type { Product } from "@/lib/types";
@@ -76,5 +77,16 @@ export async function addUser(userData: UserData) {
         console.error("Error adding user to database:", error);
         const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
         return { success: false, error: `Failed to save user data. ${errorMessage}` };
+    }
+}
+
+export async function getUsers() {
+    try {
+        const users = await getUsersFromDb();
+        return { success: true, data: users };
+    } catch (error) {
+        console.error("Error fetching users:", error);
+        const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+        return { success: false, error: `Failed to fetch users. ${errorMessage}` };
     }
 }
