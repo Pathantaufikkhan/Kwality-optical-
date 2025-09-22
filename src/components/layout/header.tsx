@@ -93,7 +93,7 @@ export function Header() {
                     {navItems.map((item) => (
                       <NavLink key={item.href} href={item.href}>{item.label}</NavLink>
                     ))}
-                    <NavLink href="/dashboard">Dashboard</NavLink>
+                    {user && <NavLink href="/dashboard">Dashboard</NavLink>}
                     <NavLink href="/admin">Admin</NavLink>
                   </nav>
                 </div>
@@ -113,11 +113,13 @@ export function Header() {
         </div>
 
         <div className="flex items-center justify-end gap-2">
-           <Button asChild variant="ghost" size="icon">
-            <Link href="/dashboard" aria-label="Dashboard">
-              <LayoutDashboard className="h-5 w-5 text-muted-foreground" />
-            </Link>
-          </Button>
+           {user && (
+            <Button asChild variant="ghost" size="icon">
+                <Link href="/dashboard" aria-label="Dashboard">
+                <LayoutDashboard className="h-5 w-5" />
+                </Link>
+            </Button>
+           )}
           <Button asChild variant="ghost" size="icon">
             <Link href="/favorites" aria-label="View favorites">
               <Heart className="h-5 w-5 text-muted-foreground" />
