@@ -56,14 +56,60 @@ import { useEffect, useState } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
+import { getUsers } from "@/app/actions";
 
 const ADMIN_EMAIL = 'admin@example.com';
+
+const recentOrders = [
+    {
+        name: "Liam Johnson",
+        email: "liam@example.com",
+        type: "Sale",
+        status: "Approved",
+        date: "2023-06-23",
+        amount: "$250.00"
+    },
+    {
+        name: "Olivia Smith",
+        email: "olivia@example.com",
+        type: "Sale",
+        status: "Approved",
+        date: "2023-06-24",
+        amount: "$150.00"
+    },
+    {
+        name: "Noah Williams",
+        email: "noah@example.com",
+        type: "Refund",
+        status: "Declined",
+        date: "2023-06-25",
+        amount: "$50.00"
+    },
+    {
+        name: "Emma Brown",
+        email: "emma@example.com",
+        type: "Sale",
+        status: "Approved",
+        date: "2023-06-26",
+        amount: "$350.00"
+    },
+    {
+        name: "James Jones",
+        email: "james@example.com",
+        type: "Sale",
+        status: "Approved",
+        date: "2023-06-27",
+        amount: "$450.00"
+    }
+];
+
 
 export default function AdminDashboard() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
+  const [customerCount, setCustomerCount] = useState(0);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -71,6 +117,7 @@ export default function AdminDashboard() {
         if (currentUser.email === ADMIN_EMAIL) {
           setUser(currentUser);
           setIsAuthorized(true);
+          fetchCustomerCount();
         } else {
           router.push('/'); // Redirect non-admin users
         }
@@ -81,6 +128,13 @@ export default function AdminDashboard() {
     });
     return () => unsubscribe();
   }, [router]);
+
+  const fetchCustomerCount = async () => {
+      const result = await getUsers();
+      if (result.success && result.data) {
+          setCustomerCount(result.data.length);
+      }
+  };
 
   if (isLoading) {
     return (
@@ -226,9 +280,9 @@ export default function AdminDashboard() {
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">+2350</div>
+              <div className="text-2xl font-bold">+{customerCount}</div>
               <p className="text-xs text-muted-foreground">
-                +180.1% from last month
+                Total registered users
               </p>
             </CardContent>
           </Card>
@@ -264,22 +318,24 @@ export default function AdminDashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                <TableRow>
-                  <TableCell>
-                    <div className="font-medium">Liam Johnson</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      liam@example.com
-                    </div>
-                  </TableCell>
-                  <TableCell>Sale</TableCell>
-                  <TableCell>
-                    <Badge className="text-xs" variant="outline">
-                      Approved
-                    </Badge>
-                  </TableCell>
-                  <TableCell>2023-06-23</TableCell>
-                  <TableCell className="text-right">$250.00</TableCell>
-                </TableRow>
+                {recentOrders.map((order, index) => (
+                    <TableRow key={index}>
+                    <TableCell>
+                        <div className="font-medium">{order.name}</div>
+                        <div className="hidden text-sm text-muted-foreground md:inline">
+                        {order.email}
+                        </div>
+                    </TableCell>
+                    <TableCell>{order.type}</TableCell>
+                    <TableCell>
+                        <Badge className="text-xs" variant={order.status === 'Approved' ? 'default' : 'destructive'}>
+                         {order.status}
+                        </Badge>
+                    </TableCell>
+                    <TableCell>{order.date}</TableCell>
+                    <TableCell className="text-right">{order.amount}</TableCell>
+                    </TableRow>
+                ))}
               </TableBody>
             </Table>
           </CardContent>
