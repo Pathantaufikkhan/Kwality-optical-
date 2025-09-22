@@ -7,7 +7,7 @@ import * as z from "zod";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Image from "next/image";
-import { Upload } from "lucide-react";
+import { Upload, Info } from "lucide-react";
 
 import { Button } from "@/components/ui/button"
 import {
@@ -31,6 +31,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { addProduct } from "@/app/actions";
 import { products } from "@/lib/products";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const styles = Array.from(new Set(products.map(p => p.style)));
 const materials = Array.from(new Set(products.map(p => p.material)));
@@ -53,9 +54,7 @@ const formSchema = z.object({
 export default function NewProductPage() {
     const router = useRouter();
     const { toast } = useToast();
-    const [imagePreview, setImagePreview] = useState<string | null>(null);
-    const [imageFile, setImageFile] = useState<File | null>(null);
-
+    
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
@@ -70,21 +69,7 @@ export default function NewProductPage() {
         },
     });
 
-    const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (file) {
-            setImageFile(file);
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setImagePreview(reader.result as string);
-            };
-            reader.readAsDataURL(file);
-        }
-    };
-
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
-        // NOTE: Image upload to a backend/CDN is not implemented.
-        // The selected image is in `imageFile`, but we are not using it.
         const result = await addProduct(values);
         if (result.success) {
             toast({
@@ -273,30 +258,30 @@ export default function NewProductPage() {
                         </Card>
                     </div>
                     <div className="grid auto-rows-max items-start gap-4 lg:gap-8">
-                        <Card className="overflow-hidden">
+                        <Card className="overflow-hidden" x-chunk="dashboard-07-chunk-4">
                             <CardHeader>
                                 <CardTitle>Product Image</CardTitle>
                                 <CardDescription>
-                                    Upload an image for the product.
+                                    A random placeholder image will be assigned.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent>
                                 <div className="grid gap-2">
-                                <Label htmlFor="product-image-upload" className="cursor-pointer">
-                                    <div className="border-2 border-dashed border-muted-foreground/50 rounded-lg aspect-square flex items-center justify-center text-center p-4 relative">
-                                        {imagePreview ? (
-                                            <Image src={imagePreview} alt="Product preview" fill className="object-contain" />
-                                        ) : (
-                                            <div className="text-muted-foreground flex flex-col items-center">
-                                                <Upload className="h-8 w-8 mb-2" />
-                                                <p className="font-semibold">Click to upload</p>
-                                                <p className="text-xs">or drag and drop</p>
-                                            </div>
-                                        )}
+                                <div className="border-2 border-dashed border-muted-foreground/50 rounded-lg aspect-square flex items-center justify-center text-center p-4 relative bg-muted/20">
+                                    <div className="text-muted-foreground flex flex-col items-center opacity-50">
+                                        <Upload className="h-8 w-8 mb-2" />
+                                        <p className="font-semibold">Image upload disabled</p>
+                                        <p className="text-xs">Feature not implemented</p>
                                     </div>
-                                </Label>
-                                <Input id="product-image-upload" type="file" className="sr-only" onChange={handleImageChange} accept="image/*" />
                                 </div>
+                                </div>
+                                 <Alert className="mt-4">
+                                    <Info className="h-4 w-4" />
+                                    <AlertTitle>Note</AlertTitle>
+                                    <AlertDescription>
+                                        Image uploads are not supported in this demo. A placeholder image will be assigned to the product upon creation.
+                                    </AlertDescription>
+                                </Alert>
                             </CardContent>
                         </Card>
                     </div>
