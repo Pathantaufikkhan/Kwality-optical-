@@ -1,9 +1,11 @@
+
 'use client';
 
 import Link from 'next/link';
-import { Heart, Menu, ShoppingCart, User, LayoutDashboard, UserPlus } from 'lucide-react';
-import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { Heart, Menu, ShoppingCart, User, LayoutDashboard, UserPlus, LogOut, LogIn } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { onAuthStateChanged, signOut, type User as FirebaseUser } from 'firebase/auth';
 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +14,8 @@ import { cn } from '@/lib/utils';
 import { Logo } from '@/components/layout/logo';
 import { useFavorites } from '@/hooks/use-favorites';
 import { useCart } from '@/hooks/use-cart';
+import { auth } from '@/lib/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 const navItems = [
   { href: '/catalog', label: 'Catalog' },
@@ -21,9 +25,38 @@ const navItems = [
 
 export function Header() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { toast } = useToast();
   const { favorites, hydrated: favoritesHydrated } = useFavorites();
   const { cartCount, hydrated: cartHydrated } = useCart();
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [user, setUser] = useState<FirebaseUser | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setIsLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast({
+        title: "Logged Out",
+        description: "You have been successfully logged out.",
+      });
+      router.push('/');
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Logout Failed",
+        description: "There was an error logging you out. Please try again.",
+      });
+    }
+  };
 
   const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
     <Link
@@ -105,17 +138,32 @@ export function Header() {
               )}
             </Link>
           </Button>
-           <Button asChild variant="ghost" size="icon">
-            <Link href="/login" aria-label="Login">
-              <User className="h-5 w-5 text-muted-foreground" />
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/signup">
-                <UserPlus className="mr-2 h-4 w-4" />
-                Sign Up
-            </Link>
-          </Button>
+
+          {!isLoading && (
+            <>
+              {user ? (
+                <Button variant="outline" size="sm" onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Logout
+                </Button>
+              ) : (
+                <>
+                  <Button asChild variant="ghost" size="icon">
+                    <Link href="/login" aria-label="Login">
+                      <LogIn className="h-5 w-5 text-muted-foreground" />
+                    </Link>
+                  </Button>
+                  <Button asChild variant="outline" size="sm">
+                    <Link href="/signup">
+                        <UserPlus className="mr-2 h-4 w-4" />
+                        Sign Up
+                    </Link>
+                  </Button>
+                </>
+              )}
+            </>
+          )}
+
         </div>
       </div>
     </header>
