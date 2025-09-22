@@ -24,10 +24,10 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { products } from "@/lib/products"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { addProduct } from "@/app/actions";
+import { products } from "@/lib/products";
 
 const styles = Array.from(new Set(products.map(p => p.style)));
 const materials = Array.from(new Set(products.map(p => p.material)));
@@ -39,11 +39,11 @@ const formSchema = z.object({
   name: z.string().min(1, "Name is required"),
   description: z.string().min(1, "Description is required"),
   price: z.coerce.number().min(0, "Price must be a positive number"),
-  style: z.string().min(1, "Style is required"),
-  material: z.string().min(1, "Material is required"),
-  color: z.string().min(1, "Color is required"),
+  style: z.enum(["Classic", "Modern", "Bold", "Retro"]),
+  material: z.enum(["Metal", "Plastic", "Wood", "Acetate"]),
+  color: z.enum(["Black", "Silver", "Brown", "Gold", "Tortoise"]),
   brand: z.string().min(1, "Brand is required"),
-  faceShape: z.string().min(1, "Face shape is required"),
+  faceShape: z.enum(["Round", "Oval", "Square", "Heart"]),
 });
 
 
@@ -56,11 +56,11 @@ export default function NewProductPage() {
             name: "",
             description: "",
             price: 0,
-            style: "",
-            material: "",
-            color: "",
+            style: "Modern",
+            material: "Metal",
+            color: "Black",
             brand: "",
-            faceShape: "",
+            faceShape: "Oval",
         },
     });
 

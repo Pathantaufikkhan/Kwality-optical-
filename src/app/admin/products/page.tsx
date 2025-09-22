@@ -44,10 +44,9 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs"
-import { products } from "@/lib/products"
 import { formatPrice } from "@/lib/utils"
 import { placeholderImages } from "@/lib/placeholder-images"
-import { deleteProduct } from "@/app/actions"
+import { deleteProduct, getProducts } from "@/app/actions"
 import { useToast } from "@/hooks/use-toast"
 import { useState, useEffect } from "react"
 import type { Product } from "@/lib/types"
@@ -56,11 +55,25 @@ export default function ProductsPage() {
     const router = useRouter();
     const { toast } = useToast();
     const [productList, setProductList] = useState<Product[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        // In a real app, you'd fetch this from an API
-        setProductList(products);
-    }, []);
+        const fetchProducts = async () => {
+            const result = await getProducts();
+            if (result.success && result.data) {
+                setProductList(result.data);
+            } else {
+                toast({
+                    variant: "destructive",
+                    title: "Error",
+                    description: result.error,
+                });
+            }
+            setIsLoading(false);
+        };
+
+        fetchProducts();
+    }, [toast]);
 
     const handleDelete = async (productId: string) => {
         if (!confirm("Are you sure you want to delete this product?")) {
@@ -144,6 +157,9 @@ export default function ProductsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
+               {isLoading ? (
+                <p>Loading products...</p>
+              ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -215,10 +231,11 @@ export default function ProductsPage() {
                   })}
                 </TableBody>
               </Table>
+              )}
             </CardContent>
             <CardFooter>
               <div className="text-xs text-muted-foreground">
-                Showing <strong>1-10</strong> of <strong>{productList.length}</strong>{" "}
+                Showing <strong>1-{productList.length > 10 ? 10 : productList.length}</strong> of <strong>{productList.length}</strong>{" "}
                 products
               </div>
             </CardFooter>

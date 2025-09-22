@@ -3,8 +3,9 @@
 
 import { suggestFrames, type SuggestFramesInput } from "@/ai/flows/personalized-frame-suggestions";
 import { tryOnFrames, type TryOnFramesInput } from "@/ai/flows/virtual-try-on-flow";
-import { products } from "@/lib/products";
+import { getProducts as getProductsFromDb, addProduct as addProductToDb, deleteProduct as deleteProductFromDb } from "@/services/product-service";
 import type { Product } from "@/lib/types";
+
 
 export async function getFrameSuggestions(input: SuggestFramesInput) {
     try {
@@ -28,17 +29,20 @@ export async function getTryOnImage(input: TryOnFramesInput) {
     }
 }
 
+export async function getProducts() {
+    try {
+        const products = await getProductsFromDb();
+        return { success: true, data: products };
+    } catch (error) {
+        console.error("Error fetching products:", error);
+        const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+        return { success: false, error: `Failed to fetch products. ${errorMessage}` };
+    }
+}
+
 export async function addProduct(productData: Omit<Product, 'id' | 'image'>) {
     try {
-        // In a real app, this would write to a database.
-        // For this demo, we'll just log it.
-        console.log("Adding product:", productData);
-        const newProduct: Product = {
-            id: (products.length + 1).toString(),
-            image: `product-${products.length + 1}`, // Simplistic image assignment
-            ...productData
-        };
-        products.push(newProduct); // This mutation is for demo purposes on the server instance
+        const newProduct = await addProductToDb(productData);
         return { success: true, data: newProduct };
     } catch (error) {
         console.error("Error adding product:", error);
@@ -49,14 +53,7 @@ export async function addProduct(productData: Omit<Product, 'id' | 'image'>) {
 
 export async function deleteProduct(productId: string) {
     try {
-        // In a real app, this would delete from a database.
-        console.log("Deleting product:", productId);
-        const index = products.findIndex(p => p.id === productId);
-        if (index > -1) {
-            products.splice(index, 1); // This mutation is for demo purposes
-        } else {
-            throw new Error("Product not found");
-        }
+        await deleteProductFromDb(productId);
         return { success: true };
     } catch (error) {
         console.error("Error deleting product:", error);
