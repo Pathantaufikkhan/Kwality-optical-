@@ -71,6 +71,14 @@ export default function CustomersPage() {
         fetchUsers();
     }, [toast]);
 
+    const handleViewDetails = (user: UserData) => {
+      alert(`Customer Details:\n\nName: ${user.firstName} ${user.lastName}\nEmail: ${user.email}\nJoined: ${formatDate(user.createdAt)}`);
+    };
+    
+    const handleDelete = (userId: string) => {
+        alert(`Delete functionality for user ${userId} is not implemented yet.`);
+    };
+
   return (
     <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
       <Tabs defaultValue="all">
@@ -136,8 +144,8 @@ export default function CustomersPage() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                              <DropdownMenuItem>View Details</DropdownMenuItem>
-                              <DropdownMenuItem>Delete</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleViewDetails(user)}>View Details</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleDelete(user.uid)}>Delete</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </TableCell>

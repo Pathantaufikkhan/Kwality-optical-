@@ -63,6 +63,10 @@ export default function OrdersPage() {
         return order.status.toLowerCase() === activeTab;
     });
 
+    const handleViewDetails = (order: Order) => {
+        alert(`Order Details:\n\nOrder ID: ${order.id}\nCustomer: ${order.customerName}\nAmount: ${formatPrice(order.totalAmount)}\nStatus: ${order.status}`);
+    };
+
   return (
     <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
       <Tabs defaultValue="all" onValueChange={setActiveTab}>
@@ -152,7 +156,7 @@ export default function OrdersPage() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                              <DropdownMenuItem>View Details</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleViewDetails(order)}>View Details</DropdownMenuItem>
                               <DropdownMenuItem>Mark as Fulfilled</DropdownMenuItem>
                               <DropdownMenuItem>Cancel Order</DropdownMenuItem>
                             </DropdownMenuContent>
