@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { RecaptchaVerifier, signInWithPhoneNumber } from "firebase/auth";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,7 +19,13 @@ import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/layout/logo";
 import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
-import { addUser } from "@/app/actions";
+
+declare global {
+    interface Window {
+        recaptchaVerifier: RecaptchaVerifier;
+        confirmationResult: any;
+    }
+}
 
 export default function SignupPage() {
   const router = useRouter();
@@ -28,37 +34,41 @@ export default function SignupPage() {
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
+        // For this demo, we are not implementing reCAPTCHA, but it's required for phone auth.
+        // In a real app, you would implement it fully.
+        if (!window.recaptchaVerifier) {
+             window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+                'size': 'invisible',
+                'callback': (response: any) => {
+                    // reCAPTCHA solved, allow signInWithPhoneNumber.
+                }
+            });
+        }
 
-      // Now add user data to Firestore
-      const result = await addUser({
-        uid: user.uid,
-        email: user.email || '',
-        firstName,
-        lastName,
+      const appVerifier = window.recaptchaVerifier;
+      // NOTE: Phone numbers must be in E.164 format. e.g. "+16505550101"
+      // We will add a +1 for US numbers as a simplification for this demo.
+      const formattedPhoneNumber = `+1${phoneNumber.replace(/\D/g, '')}`;
+      
+      const confirmationResult = await signInWithPhoneNumber(auth, formattedPhoneNumber, appVerifier);
+      window.confirmationResult = confirmationResult;
+
+      // Store user info temporarily to use after OTP verification
+      localStorage.setItem('pending-user', JSON.stringify({ email, password, firstName, lastName, phone: formattedPhoneNumber }));
+      
+      toast({
+        title: "OTP Sent",
+        description: `A verification code has been sent to ${formattedPhoneNumber}.`,
       });
-
-      if (result.success) {
-        toast({
-            title: "Account Created",
-            description: "You have been successfully signed up.",
-        });
-        router.push("/dashboard");
-      } else {
-        // Handle case where user is created in Auth but fails to save in DB
-        toast({
-            variant: "destructive",
-            title: "Signup Warning",
-            description: "Your account was created, but we couldn't save your profile information. Please contact support.",
-        });
-      }
+      router.push("/signup/verify");
 
     } catch (error: any) {
        toast({
@@ -118,6 +128,17 @@ export default function SignupPage() {
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
+             <div className="grid gap-2">
+              <Label htmlFor="phone">Phone Number</Label>
+              <Input
+                id="phone"
+                type="tel"
+                placeholder="e.g., 555-123-4567"
+                required
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(e.target.value)}
+              />
+            </div>
             <div className="grid gap-2">
               <Label htmlFor="password">Password</Label>
               <Input 
@@ -128,8 +149,9 @@ export default function SignupPage() {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
+            <div id="recaptcha-container"></div>
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? "Creating account..." : "Create an account"}
+              {isLoading ? "Sending OTP..." : "Get Verification Code"}
             </Button>
             <Button variant="outline" className="w-full" type="button" onClick={() => alert("Social login not implemented.")}>
               Sign up with Google
