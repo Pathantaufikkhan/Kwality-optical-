@@ -141,7 +141,7 @@ export default function ProductsPage() {
             <Button size="sm" className="h-7 gap-1" asChild>
               <Link href="/admin/products/new">
                 <PlusCircle className="h-3.5 w-3.5" />
-                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                <span className="sr-only sm:not-sronly sm:whitespace-nowrap">
                   Add Product
                 </span>
               </Link>
@@ -221,7 +221,7 @@ export default function ProductsPage() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                <DropdownMenuItem>Edit</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => alert('Edit feature not yet implemented.')}>Edit</DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleDelete(product.id)}>Delete</DropdownMenuItem>
                             </DropdownMenuContent>
                             </DropdownMenu>
