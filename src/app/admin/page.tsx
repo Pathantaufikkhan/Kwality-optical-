@@ -62,44 +62,44 @@ const ADMIN_EMAIL = 'admin@example.com';
 
 const recentOrders = [
     {
-        name: "Liam Johnson",
-        email: "liam@example.com",
+        name: "Olivia Martin",
+        email: "olivia.martin@email.com",
         type: "Sale",
         status: "Approved",
-        date: "2023-06-23",
+        date: "2023-07-15",
         amount: "$250.00"
     },
     {
-        name: "Olivia Smith",
-        email: "olivia@example.com",
+        name: "Jackson Lee",
+        email: "jackson.lee@email.com",
         type: "Sale",
         status: "Approved",
-        date: "2023-06-24",
+        date: "2023-07-14",
         amount: "$150.00"
     },
     {
-        name: "Noah Williams",
-        email: "noah@example.com",
+        name: "Isabella Nguyen",
+        email: "isabella.nguyen@email.com",
         type: "Refund",
         status: "Declined",
-        date: "2023-06-25",
-        amount: "$50.00"
-    },
-    {
-        name: "Emma Brown",
-        email: "emma@example.com",
-        type: "Sale",
-        status: "Approved",
-        date: "2023-06-26",
+        date: "2023-07-13",
         amount: "$350.00"
     },
     {
-        name: "James Jones",
-        email: "james@example.com",
+        name: "William Kim",
+        email: "will@email.com",
         type: "Sale",
         status: "Approved",
-        date: "2023-06-27",
+        date: "2023-07-12",
         amount: "$450.00"
+    },
+    {
+        name: "Sofia Davis",
+        email: "sofia.davis@email.com",
+        type: "Sale",
+        status: "Approved",
+        date: "2023-07-11",
+        amount: "$550.00"
     }
 ];
 
