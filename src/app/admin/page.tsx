@@ -1,4 +1,6 @@
 
+'use client';
+
 import Link from "next/link";
 import {
   Activity,
@@ -15,6 +17,7 @@ import {
   Package,
   ShoppingCart,
   BookOpen,
+  Loader,
 } from "lucide-react";
 
 import {
@@ -49,8 +52,53 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useEffect, useState } from "react";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useRouter } from "next/navigation";
+
+const ADMIN_EMAIL = 'admin@example.com';
 
 export default function AdminDashboard() {
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isAuthorized, setIsAuthorized] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (currentUser) {
+        if (currentUser.email === ADMIN_EMAIL) {
+          setUser(currentUser);
+          setIsAuthorized(true);
+        } else {
+          router.push('/'); // Redirect non-admin users
+        }
+      } else {
+        router.push('/login');
+      }
+      setIsLoading(false);
+    });
+    return () => unsubscribe();
+  }, [router]);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Loader className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthorized) {
+    // This will be shown briefly while redirecting
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <p>You are not authorized to view this page.</p>
+      </div>
+    );
+  }
+
   return (
     <>
       <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6">
@@ -240,3 +288,5 @@ export default function AdminDashboard() {
     </>
   );
 }
+
+    
