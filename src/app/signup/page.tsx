@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/layout/logo";
 import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
+import { addUser } from "@/app/actions";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -33,12 +34,32 @@ export default function SignupPage() {
     e.preventDefault();
     setIsLoading(true);
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
-      toast({
-        title: "Account Created",
-        description: "You have been successfully signed up.",
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      // Now add user data to Firestore
+      const result = await addUser({
+        uid: user.uid,
+        email: user.email || '',
+        firstName,
+        lastName,
       });
-      router.push("/dashboard");
+
+      if (result.success) {
+        toast({
+            title: "Account Created",
+            description: "You have been successfully signed up.",
+        });
+        router.push("/dashboard");
+      } else {
+        // Handle case where user is created in Auth but fails to save in DB
+        toast({
+            variant: "destructive",
+            title: "Signup Warning",
+            description: "Your account was created, but we couldn't save your profile information. Please contact support.",
+        });
+      }
+
     } catch (error: any) {
        toast({
         variant: "destructive",

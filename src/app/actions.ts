@@ -3,7 +3,13 @@
 
 import { suggestFrames, type SuggestFramesInput } from "@/ai/flows/personalized-frame-suggestions";
 import { tryOnFrames, type TryOnFramesInput } from "@/ai/flows/virtual-try-on-flow";
-import { getProducts as getProductsFromDb, addProduct as addProductToDb, deleteProduct as deleteProductFromDb } from "@/services/product-service";
+import { 
+    getProducts as getProductsFromDb, 
+    addProduct as addProductToDb, 
+    deleteProduct as deleteProductFromDb,
+    addUserToDb as addUserToDatabase,
+    type UserData
+} from "@/services/product-service";
 import type { Product } from "@/lib/types";
 
 
@@ -59,5 +65,16 @@ export async function deleteProduct(productId: string) {
         console.error("Error deleting product:", error);
         const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
         return { success: false, error: `Failed to delete product. ${errorMessage}` };
+    }
+}
+
+export async function addUser(userData: UserData) {
+    try {
+        await addUserToDatabase(userData);
+        return { success: true };
+    } catch (error) {
+        console.error("Error adding user to database:", error);
+        const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+        return { success: false, error: `Failed to save user data. ${errorMessage}` };
     }
 }

@@ -1,15 +1,22 @@
 
+
 'use server';
 
-import { collection, getDocs, addDoc, deleteDoc, doc } from 'firebase/firestore';
+import { collection, getDocs, addDoc, deleteDoc, doc, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Product } from '@/lib/types';
 
 const productsCollection = collection(db, 'products');
 
 export async function getProducts(): Promise<Product[]> {
-    const snapshot = await getDocs(productsCollection);
-    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
+    try {
+        const snapshot = await getDocs(productsCollection);
+        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
+    } catch (error) {
+        console.error("Error fetching products from Firestore:", error);
+        // In case of error, you might want to return an empty array or handle it differently
+        return [];
+    }
 }
 
 export async function addProduct(productData: Omit<Product, 'id' | 'image'>): Promise<Product> {
@@ -27,4 +34,23 @@ export async function addProduct(productData: Omit<Product, 'id' | 'image'>): Pr
 export async function deleteProduct(productId: string): Promise<void> {
     const productDoc = doc(db, 'products', productId);
     await deleteDoc(productDoc);
+}
+
+// User-related services
+
+export type UserData = {
+    uid: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+};
+
+export async function addUserToDb(userData: UserData): Promise<void> {
+    const userDocRef = doc(db, 'users', userData.uid);
+    await setDoc(userDocRef, {
+        email: userData.email,
+        firstName: userData.firstName,
+        lastName: userData.lastName,
+        createdAt: new Date(),
+    });
 }
