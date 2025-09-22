@@ -20,6 +20,7 @@ import { Logo } from "@/components/layout/logo";
 import { auth } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 
+const ADMIN_EMAIL = 'admin@example.com';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -32,12 +33,18 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: "Login Successful",
         description: "Welcome back!",
       });
-      router.push("/");
+      
+      if (userCredential.user.email === ADMIN_EMAIL) {
+        router.push("/admin");
+      } else {
+        router.push("/dashboard");
+      }
+
     } catch (error: any) {
       toast({
         variant: "destructive",
