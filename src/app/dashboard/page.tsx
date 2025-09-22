@@ -52,15 +52,23 @@ import { auth } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
 import { Loader } from "lucide-react";
 
+const ADMIN_EMAIL = 'admin@example.com'; // Replace with your admin email
+
 export default function Dashboard() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isAuthorized, setIsAuthorized] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
-        setUser(currentUser);
+        if (currentUser.email === ADMIN_EMAIL) {
+          setUser(currentUser);
+          setIsAuthorized(true);
+        } else {
+          router.push('/'); // Redirect non-admin users
+        }
       } else {
         router.push('/login');
       }
@@ -77,8 +85,13 @@ export default function Dashboard() {
     );
   }
 
-  if (!user) {
-    return null; // or a login prompt
+  if (!isAuthorized) {
+    // This will be shown briefly while redirecting
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <p>You are not authorized to view this page.</p>
+      </div>
+    );
   }
 
 
