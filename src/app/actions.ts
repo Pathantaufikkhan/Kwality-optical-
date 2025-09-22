@@ -75,7 +75,7 @@ export async function addUser(userData: UserData) {
         await addUserToDatabase(userData);
         return { success: true };
     } catch (error) {
-        console.error("Error adding user to database:", error);
+        console.error("Error saving user data:", error);
         const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
         return { success: false, error: `Failed to save user data. ${errorMessage}` };
     }

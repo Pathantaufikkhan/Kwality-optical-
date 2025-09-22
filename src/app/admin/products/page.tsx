@@ -57,21 +57,21 @@ export default function ProductsPage() {
     const [productList, setProductList] = useState<Product[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
-    useEffect(() => {
-        const fetchProducts = async () => {
-            const result = await getProducts();
-            if (result.success && result.data) {
-                setProductList(result.data);
-            } else {
-                toast({
-                    variant: "destructive",
-                    title: "Error",
-                    description: result.error,
-                });
-            }
-            setIsLoading(false);
-        };
+    const fetchProducts = async () => {
+        const result = await getProducts();
+        if (result.success && result.data) {
+            setProductList(result.data);
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: result.error,
+            });
+        }
+        setIsLoading(false);
+    };
 
+    useEffect(() => {
         fetchProducts();
     }, [toast]);
 
@@ -91,7 +91,7 @@ export default function ProductsPage() {
         } else {
             toast({
                 variant: "destructive",
-                title: "Error",
+                title: "Error Deleting Product",
                 description: result.error,
             });
         }
