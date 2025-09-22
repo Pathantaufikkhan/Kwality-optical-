@@ -2,7 +2,7 @@
 
 'use server';
 
-import { collection, getDocs, addDoc, deleteDoc, doc, setDoc } from 'firebase/firestore';
+import { collection, getDocs, addDoc, deleteDoc, doc, setDoc, type Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Product } from '@/lib/types';
 
@@ -43,7 +43,7 @@ export type UserData = {
     email: string;
     firstName: string;
     lastName: string;
-    createdAt?: { seconds: number, nanoseconds: number } | Date;
+    createdAt?: string; // Changed to string
 };
 
 export async function addUserToDb(userData: UserData): Promise<void> {
@@ -62,12 +62,13 @@ export async function getUsersFromDb(): Promise<UserData[]> {
         const snapshot = await getDocs(usersCollection);
         return snapshot.docs.map(doc => {
             const data = doc.data();
+            const createdAt = data.createdAt as Timestamp;
             return {
                 uid: doc.id,
                 email: data.email,
                 firstName: data.firstName,
                 lastName: data.lastName,
-                createdAt: data.createdAt
+                createdAt: createdAt ? createdAt.toDate().toISOString() : undefined
             } as UserData;
         });
     } catch (error) {

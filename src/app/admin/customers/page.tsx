@@ -43,12 +43,9 @@ import { useState, useEffect } from "react";
 import { getUsers } from "@/app/actions";
 import type { UserData } from "@/services/product-service";
 
-function formatDate(date: any) {
-  if (!date) return "N/A";
-  if (date.seconds) {
-    return new Date(date.seconds * 1000).toLocaleDateString();
-  }
-  return new Date(date).toLocaleDateString();
+function formatDate(dateString?: string) {
+  if (!dateString) return "N/A";
+  return new Date(dateString).toLocaleDateString();
 }
 
 export default function CustomersPage() {
