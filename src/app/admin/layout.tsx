@@ -42,8 +42,6 @@ export default function AdminLayout({
     { href: "/admin/products", label: "Products", icon: Package },
     { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
     { href: "/admin/customers", label: "Customers", icon: Users },
-    { href: "#", label: "Blog", icon: BookOpen },
-    { href: "#", label: "Analytics", icon: LineChart },
   ];
 
   return (
@@ -73,11 +71,6 @@ export default function AdminLayout({
                 >
                   <item.icon className="h-4 w-4" />
                   {item.label}
-                  {item.badge && (
-                    <Badge className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
-                      {item.badge}
-                    </Badge>
-                  )}
                 </Link>
               ))}
             </nav>
@@ -117,11 +110,6 @@ export default function AdminLayout({
                   >
                     <item.icon className="h-5 w-5" />
                     {item.label}
-                     {item.badge && (
-                      <Badge className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
-                        {item.badge}
-                      </Badge>
-                    )}
                   </Link>
                 ))}
               </nav>
