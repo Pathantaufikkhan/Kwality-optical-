@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, linkWithCredential, PhoneAuthProvider } from "firebase/auth";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -32,8 +32,12 @@ export default function VerifyOtpPage() {
 
         try {
             const confirmationResult = window.confirmationResult;
-            const result = await confirmationResult.confirm(otp);
-            const user = result.user; // User is now signed in with phone number
+            if (!confirmationResult) {
+                throw new Error("Verification session expired. Please try signing up again.");
+            }
+            
+            // This verifies the OTP and signs the user in with their phone number
+            const phoneCredential = PhoneAuthProvider.credential(confirmationResult.verificationId, otp);
 
             // Now, create the user with email/password and link credentials
             const pendingUserData = JSON.parse(localStorage.getItem('pending-user') || '{}');
@@ -45,12 +49,15 @@ export default function VerifyOtpPage() {
 
             // Create user with email and password
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            const emailUser = userCredential.user;
+            const user = userCredential.user;
+
+            // Link the phone credential to the newly created email/password account
+            await linkWithCredential(user, phoneCredential);
 
             // Save user data to Firestore
             const dbResult = await addUser({
-                uid: emailUser.uid,
-                email: emailUser.email || '',
+                uid: user.uid,
+                email: user.email || '',
                 firstName,
                 lastName,
             });
@@ -116,4 +123,3 @@ export default function VerifyOtpPage() {
         </div>
     );
 }
-
