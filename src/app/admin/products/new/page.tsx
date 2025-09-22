@@ -5,6 +5,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import Image from "next/image";
+import { Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button"
 import {
@@ -50,6 +53,9 @@ const formSchema = z.object({
 export default function NewProductPage() {
     const router = useRouter();
     const { toast } = useToast();
+    const [imagePreview, setImagePreview] = useState<string | null>(null);
+    const [imageFile, setImageFile] = useState<File | null>(null);
+
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
@@ -64,7 +70,21 @@ export default function NewProductPage() {
         },
     });
 
+    const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            setImageFile(file);
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setImagePreview(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
+        // NOTE: Image upload to a backend/CDN is not implemented.
+        // The selected image is in `imageFile`, but we are not using it.
         const result = await addProduct(values);
         if (result.success) {
             toast({
@@ -261,18 +281,22 @@ export default function NewProductPage() {
                                 </CardDescription>
                             </CardHeader>
                             <CardContent>
-                            <div className="grid gap-2">
+                                <div className="grid gap-2">
                                 <Label htmlFor="product-image-upload" className="cursor-pointer">
-                                    <div className="border-2 border-dashed border-muted-foreground/50 rounded-lg aspect-square flex items-center justify-center text-center p-4">
-                                    <div className="text-muted-foreground">
-                                        <p className="font-semibold">Click to upload</p>
-                                        <p className="text-xs">or drag and drop</p>
-                                        <p className="text-xs mt-2">PNG, JPG, GIF up to 10MB</p>
-                                    </div>
+                                    <div className="border-2 border-dashed border-muted-foreground/50 rounded-lg aspect-square flex items-center justify-center text-center p-4 relative">
+                                        {imagePreview ? (
+                                            <Image src={imagePreview} alt="Product preview" fill className="object-contain" />
+                                        ) : (
+                                            <div className="text-muted-foreground flex flex-col items-center">
+                                                <Upload className="h-8 w-8 mb-2" />
+                                                <p className="font-semibold">Click to upload</p>
+                                                <p className="text-xs">or drag and drop</p>
+                                            </div>
+                                        )}
                                     </div>
                                 </Label>
-                                <Input id="product-image-upload" type="file" className="sr-only" />
-                            </div>
+                                <Input id="product-image-upload" type="file" className="sr-only" onChange={handleImageChange} accept="image/*" />
+                                </div>
                             </CardContent>
                         </Card>
                     </div>
@@ -290,3 +314,5 @@ export default function NewProductPage() {
     </main>
   );
 }
+
+    
