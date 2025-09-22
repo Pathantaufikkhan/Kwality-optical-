@@ -6,7 +6,7 @@ import { tryOnFrames, type TryOnFramesInput } from "@/ai/flows/virtual-try-on-fl
 import { 
     getProducts as getProductsFromDb, 
     addProduct as addProductToDb, 
-    deleteProduct as deleteProductFromDb,
+    deleteProductFromDb,
     addUserToDb as addUserToDatabase,
     getUsersFromDb,
     type UserData

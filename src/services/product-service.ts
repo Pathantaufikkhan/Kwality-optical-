@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { collection, getDocs, addDoc, deleteDoc, doc, setDoc, type Timestamp } from 'firebase/firestore';
@@ -31,7 +30,7 @@ export async function addProduct(productData: Omit<Product, 'id' | 'image'>): Pr
     };
 }
 
-export async function deleteProduct(productId: string): Promise<void> {
+export async function deleteProductFromDb(productId: string): Promise<void> {
     const productDoc = doc(db, 'products', productId);
     await deleteDoc(productDoc);
 }
