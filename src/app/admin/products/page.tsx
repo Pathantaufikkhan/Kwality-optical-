@@ -75,6 +75,10 @@ export default function ProductsPage() {
         fetchProducts();
     }, [toast]);
 
+    const handleEdit = (productId: string) => {
+        router.push(`/admin/products/${productId}/edit`);
+    };
+
     const handleDelete = async (productId: string) => {
         if (!confirm("Are you sure you want to delete this product?")) {
             return;
@@ -221,7 +225,7 @@ export default function ProductsPage() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                <DropdownMenuItem onClick={() => alert('Edit feature not yet implemented.')}>Edit</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleEdit(product.id)}>Edit</DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleDelete(product.id)}>Delete</DropdownMenuItem>
                             </DropdownMenuContent>
                             </DropdownMenu>

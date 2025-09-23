@@ -1,7 +1,7 @@
 
 'use server';
 
-import { collection, getDocs, addDoc, deleteDoc, doc, setDoc, type Timestamp } from 'firebase/firestore';
+import { collection, getDocs, getDoc, addDoc, updateDoc, deleteDoc, doc, setDoc, type Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Product } from '@/lib/types';
 
@@ -13,21 +13,40 @@ export async function getProducts(): Promise<Product[]> {
         return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
     } catch (error) {
         console.error("Error fetching products from Firestore:", error);
-        // In case of error, you might want to return an empty array or handle it differently
         return [];
+    }
+}
+
+export async function getProductById(productId: string): Promise<Product | null> {
+    try {
+        const productDoc = doc(db, 'products', productId);
+        const docSnap = await getDoc(productDoc);
+        if (docSnap.exists()) {
+            return { id: docSnap.id, ...docSnap.data() } as Product;
+        } else {
+            return null;
+        }
+    } catch (error) {
+        console.error(`Error fetching product ${productId} from Firestore:`, error);
+        return null;
     }
 }
 
 export async function addProduct(productData: Omit<Product, 'id' | 'image'>): Promise<Product> {
     const docRef = await addDoc(productsCollection, {
         ...productData,
-        image: `product-${Math.floor(Math.random() * 9) + 1}` // Assign a random placeholder image
+        image: `product-${Math.floor(Math.random() * 9) + 1}`
     });
     return {
         id: docRef.id,
         image: `product-${Math.floor(Math.random() * 9) + 1}`,
         ...productData,
     };
+}
+
+export async function updateProductInDb(productId: string, productData: Partial<Omit<Product, 'id' | 'image'>>): Promise<void> {
+    const productDoc = doc(db, 'products', productId);
+    await updateDoc(productDoc, productData);
 }
 
 export async function deleteProductFromDb(productId: string): Promise<void> {
@@ -42,7 +61,7 @@ export type UserData = {
     email: string;
     firstName: string;
     lastName: string;
-    createdAt?: string; // Changed to string
+    createdAt?: string;
 };
 
 export async function addUserToDb(userData: UserData): Promise<void> {
