@@ -11,7 +11,7 @@ import {
     getUsersFromDb,
     type UserData
 } from "@/services/product-service";
-import { addOrderToDb, getOrdersFromDb } from "@/services/order-service";
+import { addOrderToDb, getOrdersFromDb, getOrdersByUserIdFromDb } from "@/services/order-service";
 import type { Product, Order } from "@/lib/types";
 
 
@@ -109,6 +109,17 @@ export async function getOrders() {
         return { success: true, data: orders };
     } catch (error) {
         console.error("Error fetching orders:", error);
+        const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+        return { success: false, error: `Failed to fetch orders. ${errorMessage}` };
+    }
+}
+
+export async function getOrdersByUserId(userId: string) {
+    try {
+        const orders = await getOrdersByUserIdFromDb(userId);
+        return { success: true, data: orders };
+    } catch (error) {
+        console.error("Error fetching orders for user:", error);
         const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
         return { success: false, error: `Failed to fetch orders. ${errorMessage}` };
     }

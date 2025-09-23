@@ -53,18 +53,43 @@ import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
+import { getOrdersByUserId } from "@/app/actions";
+import type { Order } from "@/lib/types";
+import { formatPrice } from "@/lib/utils";
 
+type OrderStatus = "Fulfilled" | "Unfulfilled" | "Cancelled";
+
+const getBadgeVariant = (status: OrderStatus) => {
+  switch (status) {
+    case "Fulfilled":
+      return "default";
+    case "Unfulfilled":
+      return "secondary";
+    case "Cancelled":
+      return "destructive";
+    default:
+      return "outline";
+  }
+};
+
+function formatDate(dateString?: string) {
+  if (!dateString) return "N/A";
+  return new Date(dateString).toLocaleDateString();
+}
 
 export default function Dashboard() {
   const router = useRouter();
   const { toast } = useToast();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [isLoadingData, setIsLoadingData] = useState(true);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
+        fetchUserOrders(currentUser.uid);
       } else {
         router.push('/login');
       }
@@ -72,6 +97,21 @@ export default function Dashboard() {
     });
     return () => unsubscribe();
   }, [router]);
+
+  const fetchUserOrders = async (userId: string) => {
+    setIsLoadingData(true);
+    const result = await getOrdersByUserId(userId);
+    if (result.success && result.data) {
+      setOrders(result.data);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not fetch your order history.",
+      });
+    }
+    setIsLoadingData(false);
+  };
   
   const handleLogout = async () => {
     try {
@@ -106,6 +146,9 @@ export default function Dashboard() {
       </div>
     );
   }
+
+  const totalSpent = orders.reduce((sum, order) => sum + order.totalAmount, 0);
+  const totalOrders = orders.length;
 
 
   return (
@@ -168,102 +211,84 @@ export default function Dashboard() {
         </DropdownMenu>
       </header>
       <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">
-        <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Total Revenue
+                Total Spent
               </CardTitle>
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">$45,231.89</div>
+              <div className="text-2xl font-bold">{formatPrice(totalSpent)}</div>
               <p className="text-xs text-muted-foreground">
-                +20.1% from last month
+                Across all your orders
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Subscriptions
+                Total Orders
               </CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">+2350</div>
-              <p className="text-xs text-muted-foreground">
-                +180.1% from last month
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Sales</CardTitle>
               <CreditCard className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">+12,234</div>
+              <div className="text-2xl font-bold">{totalOrders}</div>
               <p className="text-xs text-muted-foreground">
-                +19% from last month
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Active Now</CardTitle>
-              <Activity className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">+573</div>
-              <p className="text-xs text-muted-foreground">
-                +201 since last hour
+                You've made {totalOrders} orders with us
               </p>
             </CardContent>
           </Card>
         </div>
         <Card>
           <CardHeader>
-            <CardTitle>Recent Orders</CardTitle>
+            <CardTitle>My Order History</CardTitle>
             <CardDescription>
               A list of your most recent orders.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell>
-                    <div className="font-medium">Liam Johnson</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      liam@example.com
-                    </div>
-                  </TableCell>
-                  <TableCell>Sale</TableCell>
-                  <TableCell>
-                    <Badge className="text-xs" variant="outline">
-                      Approved
-                    </Badge>
-                  </TableCell>
-                  <TableCell>2023-06-23</TableCell>
-                  <TableCell className="text-right">$250.00</TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
+            {isLoadingData ? (
+                 <div className="flex items-center justify-center h-48">
+                    <Loader className="h-8 w-8 animate-spin text-muted-foreground" />
+                </div>
+            ) : orders.length > 0 ? (
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>Order ID</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead className="text-right">Amount</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {orders.map(order => (
+                        <TableRow key={order.id}>
+                            <TableCell className="font-medium">{order.id.substring(0, 7)}...</TableCell>
+                            <TableCell>
+                                <Badge className="text-xs" variant={getBadgeVariant(order.status as OrderStatus)}>
+                                {order.status}
+                                </Badge>
+                            </TableCell>
+                            <TableCell>{formatDate(order.createdAt)}</TableCell>
+                            <TableCell className="text-right">{formatPrice(order.totalAmount)}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+                </Table>
+            ) : (
+                <div className="text-center py-12 text-muted-foreground">
+                    <p>You haven't placed any orders yet.</p>
+                    <Button asChild variant="link" className="mt-2">
+                        <Link href="/catalog">Start Shopping</Link>
+                    </Button>
+                </div>
+            )}
           </CardContent>
         </Card>
       </main>
     </>
   );
 }
-
-    
