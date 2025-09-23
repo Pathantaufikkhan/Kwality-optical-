@@ -40,13 +40,6 @@ export default function DashboardLayout({
                 <Home className="h-4 w-4" />
                 Dashboard
               </Link>
-              <Link
-                href="/favorites"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-              >
-                <Heart className="h-4 w-4" />
-                Favorites
-              </Link>
             </nav>
           </div>
         </div>
