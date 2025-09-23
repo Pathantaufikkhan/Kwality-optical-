@@ -17,7 +17,8 @@ import { useToast } from '@/hooks/use-toast';
 const getProduct = (id: string) => products.find((p) => p.id === id);
 
 export default function ProductDetailPage({ params }: { params: { id: string } }) {
-  const product = getProduct(params.id);
+  const { id } = params;
+  const product = getProduct(id);
   const { addToCart } = useCart();
   const { toast } = useToast();
 
