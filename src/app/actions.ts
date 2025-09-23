@@ -7,7 +7,7 @@ import {
     getProducts as getProductsFromDb,
     getProductById as getProductByIdFromDb, 
     addProduct as addProductToDb, 
-    updateProduct as updateProductInDb,
+    updateProductInDb,
     deleteProductFromDb,
     addUserToDb as addUserToDatabase,
     getUsersFromDb,
